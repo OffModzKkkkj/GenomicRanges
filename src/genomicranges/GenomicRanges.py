@@ -329,6 +329,52 @@ class GenomicRanges(ut.BiocObject):
         output += ")"
         return output
 
+    def _repr_html_(self) -> str:
+        """
+        Returns:
+            A HTML representation of this ``GenomicRanges``.
+        """
+        table_style = "border-collapse: collapse; border: 1px solid #ddd; width: 100%;"
+        header_style = "background-color: #f2f2f2; border: 1px solid #ddd; padding: 8px; text-align: left;"
+        cell_style = "border: 1px solid #ddd; padding: 8px; text-align: left;"
+
+        html = f"<h3>GenomicRanges (n={len(self)})</h3>"
+        html += f"<table style='{table_style}'>"
+        html += "<thead><tr>"
+        html += f"<th style='{header_style}'>seqnames</th>"
+        html += f"<th style='{header_style}'>ranges</th>"
+        if self._strand is not None:
+            html += f"<th style='{header_style}'>strand</th>"
+        if self._mcols is not None:
+            for col in self._mcols.column_names:
+                html += f"<th style='{header_style}'>{col}</th>"
+        html += "</tr></thead>"
+        html += "<tbody>"
+
+        # Limit to first 10 rows for display
+        display_count = min(len(self), 10)
+        for i in range(display_count):
+            html += "<tr>"
+            html += f"<td style='{cell_style}'>{self._seqinfo.get_seqnames()[self._seqnames[i]]}</td>"
+            html += f"<td style='{cell_style}'>{self._ranges[i]}</td>"
+            if self._strand is not None:
+                strand_val = "*"
+                if self._strand[i] == 1:
+                    strand_val = "+"
+                elif self._strand[i] == -1:
+                    strand_val = "-"
+                html += f"<td style='{cell_style}'>{strand_val}</td>"
+            if self._mcols is not None:
+                for col in self._mcols.column_names:
+                    html += f"<td style='{cell_style}'>{self._mcols.column(col)[i]}</td>"
+            html += "</tr>"
+
+        html += "</tbody></table>"
+        if len(self) > 10:
+            html += f"<p>... showing first 10 of {len(self)} ranges ...</p>"
+
+        return html
+
     def __str__(self) -> str:
         """
         Returns:
